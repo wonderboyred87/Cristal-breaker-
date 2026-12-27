@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { Compass, Film, RotateCcw, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Coffee, Compass, ExternalLink, Film, RotateCcw, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
 import { EndingId, GameState } from '../types/game';
 import { getPreferredEndingId, getUnlockedEndingCount } from '../data/endings';
 import { MATERIALS } from '../data/materials';
@@ -28,19 +28,27 @@ export const TitleMenu: React.FC<TitleMenuProps> = ({
   onToggleSound,
 }) => {
   const discoveredCount = Object.values(state.trophies ?? {}).filter((t) => Boolean(t?.discovered)).length;
+  const [donateOpen, setDonateOpen] = useState(false);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (donateOpen) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          setDonateOpen(false);
+        }
+        return;
+      }
       if (e.key === 'Enter' || e.key === ' ') {
         const tag = (e.target as HTMLElement | null)?.tagName;
-        if (tag === 'BUTTON' || tag === 'INPUT') return;
+        if (tag === 'BUTTON' || tag === 'INPUT' || tag === 'A') return;
         e.preventDefault();
         onStart();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onStart]);
+  }, [onStart, donateOpen]);
 
   return (
     <div className="relative flex min-h-dvh w-full flex-col items-center justify-between overflow-x-hidden bg-slate-950 px-4 py-5 text-slate-100 sm:px-5 sm:py-6">
@@ -162,6 +170,16 @@ export const TitleMenu: React.FC<TitleMenuProps> = ({
               <span>New Game</span>
             </button>
           )}
+
+          <button
+            type="button"
+            data-donate="true"
+            onClick={() => setDonateOpen(true)}
+            className="crystal-btn crystal-btn-gold flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold tracking-wide whitespace-nowrap uppercase hover:brightness-105 sm:min-h-[48px] sm:flex-initial sm:px-5 sm:py-3 sm:text-sm"
+          >
+            <Coffee className="h-4 w-4 shrink-0" />
+            <span>DONATE</span>
+          </button>
         </div>
       </div>
 
@@ -175,6 +193,72 @@ export const TitleMenu: React.FC<TitleMenuProps> = ({
         <span aria-hidden="true">·</span>
         <span>Auto-Saved Locally</span>
       </div>
+
+      {/* Support Boy Wonder Blue Donation Modal */}
+      {donateOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="donate-modal-title"
+          data-donate-modal="true"
+          onClick={() => setDonateOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="crystal-panel relative w-full max-w-md rounded-3xl border-amber-300/60 p-6 text-center text-slate-100 sm:p-7"
+          >
+            <button
+              type="button"
+              onClick={() => setDonateOpen(false)}
+              aria-label="Close donation dialog"
+              className="crystal-btn crystal-btn-slate absolute top-3.5 right-3.5 flex h-9 w-9 items-center justify-center rounded-xl text-slate-200 hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            <div className="mx-auto mb-3.5 flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-amber-300/70 bg-amber-500/20 shadow-[0_0_24px_rgba(245,158,11,0.35)]">
+              <Coffee className="h-7 w-7 text-amber-300" />
+            </div>
+
+            <h2
+              id="donate-modal-title"
+              className="font-display text-2xl font-extrabold tracking-tight text-white drop-shadow"
+            >
+              Support Boy Wonder Blue
+            </h2>
+
+            <p className="mt-2.5 text-sm leading-relaxed text-slate-200 sm:text-base">
+              Enjoying the game? Help support Boy Wonder Blue and keep development going!
+            </p>
+
+            <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
+              <a
+                href="https://ko-fi.com/boywonderblue"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-donate-link="true"
+                onClick={() => {
+                  window.setTimeout(() => setDonateOpen(false), 150);
+                }}
+                className="crystal-btn crystal-btn-gold flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-extrabold hover:brightness-105"
+              >
+                <Coffee className="h-4 w-4 shrink-0" />
+                <span>Support on Ko-fi</span>
+                <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-85" />
+              </a>
+
+              <button
+                type="button"
+                onClick={() => setDonateOpen(false)}
+                className="crystal-btn crystal-btn-slate flex min-h-[48px] items-center justify-center rounded-xl px-5 py-2.5 text-sm font-bold text-slate-200 hover:text-white"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

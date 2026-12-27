@@ -255,6 +255,7 @@ export interface GameState {
   currentEnvironmentId: string;
   currentMaterialId: string;
   unlockedEnvironments: string[];
+  visitedEnvironments?: string[];
 
   equippedWeaponId: string;
   ownedWeapons: Record<string, { level: number }>;

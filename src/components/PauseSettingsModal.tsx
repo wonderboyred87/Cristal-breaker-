@@ -6,7 +6,14 @@ import { formatNum } from '../utils/format';
 import { resolveAssetUrl } from '../utils/assetUrl';
 import { DIFFICULTY_ORDER, getDifficultyProfile } from '../utils/gameLogic';
 import { getRealmMusicProfile } from '../data/realmMusic';
-import { ENDING_ORDER, evaluateEnding } from '../data/endings';
+import {
+  ENDING_ORDER,
+  evaluateEnding,
+  getUnlockedJournalCount,
+  getVisitedEnvironmentCount,
+  TOTAL_JOURNAL_FOR_ENDING,
+  TOTAL_REALMS_FOR_ENDING,
+} from '../data/endings';
 
 interface PauseSettingsModalProps {
   state: GameState;
@@ -437,13 +444,15 @@ export const PauseSettingsModal: React.FC<PauseSettingsModalProps> = ({
 
           {onWatchEnding && (
             <div className="crystal-hud-bar rounded-xl p-2.5">
-              <div className="mb-1.5 flex items-center justify-between text-[11px] font-extrabold tracking-wide text-amber-200 uppercase">
+              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1 text-[11px] font-extrabold tracking-wide text-amber-200 uppercase">
                 <span className="flex items-center gap-1.5">
                   <Sparkles className="h-3.5 w-3.5" />
                   Endings
                 </span>
-                <span className="font-mono-num text-cyan-200">
-                  Walls {state.secretWallsBroken ?? 0} · Seals {state.secretWallSeals ?? 0} · Marks{' '}
+                <span className="font-mono-num text-[10px] text-cyan-200">
+                  Realms {getVisitedEnvironmentCount(state)}/{TOTAL_REALMS_FOR_ENDING} · Journal{' '}
+                  {getUnlockedJournalCount(state)}/{TOTAL_JOURNAL_FOR_ENDING} · Walls{' '}
+                  {state.secretWallsBroken ?? 0} · Seals {state.secretWallSeals ?? 0} · Marks{' '}
                   {state.secretWallMarks ?? 0}
                 </span>
               </div>

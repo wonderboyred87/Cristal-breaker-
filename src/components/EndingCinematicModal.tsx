@@ -254,6 +254,18 @@ export const EndingCinematicModal: React.FC<EndingCinematicModalProps> = ({
   const safeIdx = Math.min(actIdx, Math.max(0, acts.length - 1));
   const act = acts[safeIdx];
   const isFinalAct = safeIdx === acts.length - 1;
+  const actFrames = useMemo(
+    () =>
+      act.frames && act.frames.length > 0
+        ? act.frames
+        : [{ image: act.image, alt: act.alt, motionClass: act.motionClass }],
+    [act]
+  );
+  const activeFrameIdx = useMemo(() => {
+    if (actFrames.length <= 1) return 0;
+    const clamped = Math.max(0, Math.min(99.99, progress));
+    return Math.min(actFrames.length - 1, Math.floor((clamped / 100) * actFrames.length));
+  }, [actFrames.length, progress]);
 
   const clearPendingAdvance = useCallback(() => {
     if (advanceTimerRef.current !== null) {
@@ -725,15 +737,27 @@ export const EndingCinematicModal: React.FC<EndingCinematicModalProps> = ({
 
       <audio ref={audioRef} preload="auto" />
 
-      {/* Full-Screen Painted Ending Canvas */}
-      <div className="absolute inset-0 overflow-clip">
-        <img
-          key={`${act.id}-${replayNonce}`}
-          src={resolveAssetUrl(act.image)}
-          alt={act.alt}
-          style={{ animationPlayState: isPaused ? 'paused' : 'running' }}
-          className={`h-full w-full object-cover will-change-transform ${act.motionClass}`}
-        />
+      {/* Full-Screen Painted Ending Canvas with Multi-Frame Crossfade */}
+      <div className="absolute inset-0 overflow-clip" data-ending-frame-count={actFrames.length}>
+        {actFrames.map((frame, frameIdx) => {
+          const isCurrentFrame = frameIdx === activeFrameIdx;
+          const isRevealed = frameIdx <= activeFrameIdx;
+          return (
+            <img
+              key={`${act.id}-f${frameIdx}-${replayNonce}`}
+              src={resolveAssetUrl(frame.image)}
+              alt={frame.alt}
+              data-ending-frame-idx={frameIdx}
+              data-ending-frame-active={isCurrentFrame ? 'true' : 'false'}
+              style={{
+                animationPlayState: isPaused || !isRevealed ? 'paused' : 'running',
+              }}
+              className={`absolute inset-0 h-full w-full object-cover will-change-transform transition-opacity duration-[1600ms] ease-in-out ${
+                frame.motionClass
+              } ${isCurrentFrame ? 'z-[2] opacity-100' : 'z-[1] opacity-0'}`}
+            />
+          );
+        })}
 
         {/* Subtle Rotating Dawn God-Rays for Freedom / Horizon / Good Acts */}
         {(act.atmosphere === 'prism' ||
@@ -836,9 +860,35 @@ export const EndingCinematicModal: React.FC<EndingCinematicModalProps> = ({
             <h2 className="font-display truncate text-xs font-extrabold text-white drop-shadow sm:text-base">
               {act.title}
             </h2>
-            <p className="hidden truncate text-[11px] text-slate-200/90 sm:block">
-              {endingDef.badge} · {safeIdx + 1} of {acts.length}
-            </p>
+            <div className="hidden items-center gap-2 truncate text-[11px] text-slate-200/90 sm:flex">
+              <span className="truncate">
+                {endingDef.badge} · {safeIdx + 1} of {acts.length}
+              </span>
+              {actFrames.length > 1 && (
+                <span
+                  className="inline-flex shrink-0 items-center gap-1 rounded border border-slate-500/40 bg-slate-950/60 px-1.5 py-0.5 font-mono-num text-[10px] font-bold text-slate-200"
+                  data-ending-shot-indicator={`${activeFrameIdx + 1}/${actFrames.length}`}
+                >
+                  {actFrames.map((_, fIdx) => (
+                    <span
+                      key={fIdx}
+                      className={`h-1.5 w-1.5 rounded-full transition-colors ${
+                        fIdx === activeFrameIdx
+                          ? endingId === 'good'
+                            ? 'bg-emerald-300'
+                            : endingId === 'bad'
+                            ? 'bg-rose-400'
+                            : 'bg-amber-300'
+                          : 'bg-slate-500/60'
+                      }`}
+                    />
+                  ))}
+                  <span className="ml-0.5">
+                    Shot {activeFrameIdx + 1}/{actFrames.length}
+                  </span>
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
@@ -1014,7 +1064,7 @@ export const EndingCinematicModal: React.FC<EndingCinematicModalProps> = ({
             style={{ animation: 'endingFadeUp 0.45s ease-out forwards' }}
             className={`rounded-xl border bg-slate-950/88 px-4 py-2.5 shadow-xl backdrop-blur-sm sm:px-6 sm:py-3.5 ${act.accentClass}`}
           >
-            <p className="font-display text-center text-sm leading-snug font-bold tracking-wide text-slate-50 sm:text-lg">
+            <p className="font-display text-center text-xs leading-snug font-bold tracking-wide text-slate-50 sm:text-base">
               “{act.caption}”
             </p>
           </div>

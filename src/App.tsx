@@ -79,7 +79,7 @@ import { SecretWallModal } from './components/SecretWallModal';
 import { JournalPanel } from './components/JournalPanel';
 import { ComicFlashbackModal } from './components/ComicFlashbackModal';
 import { NewGameDifficultyModal } from './components/NewGameDifficultyModal';
-import { evaluateEnding, parseEndingQueryParam } from './data/endings';
+import { evaluateEnding, getPreferredEndingId, parseEndingQueryParam } from './data/endings';
 import {
   computeSecretWallRewards,
   createSecretWallEvent,
@@ -663,6 +663,9 @@ export default function App() {
         ...prev,
         currentEnvironmentId: env.id,
         currentMaterialId: nextMat.id,
+        visitedEnvironments: Array.from(
+          new Set([...(prev.visitedEnvironments ?? ['cavern']), env.id])
+        ),
       }));
       setIsBossVein(shouldBeBoss);
       setBossExpiresAt(shouldBeBoss ? Date.now() + liveProf.bossTimerSec * 1000 : null);
@@ -1508,6 +1511,9 @@ export default function App() {
       ...prev,
       points: prev.points - env.unlockCostPoints,
       unlockedEnvironments: [...prev.unlockedEnvironments, envId],
+      visitedEnvironments: Array.from(
+        new Set([...(prev.visitedEnvironments ?? ['cavern']), envId])
+      ),
     }));
     spawnNextNode(envId, stats.rareDiscoveryBonus);
     setActiveDrawer(null);
@@ -1862,22 +1868,40 @@ export default function App() {
     });
   }, []);
 
-  const handleWatchEnding = useCallback((endingId: EndingId = 'neutral') => {
-    setPauseOpen(false);
-    setActiveFlashback(null);
-    setSecretWallModalOpen(false);
-    soundEngine.stopMusic();
-    setActiveEndingId(endingId);
-    setState((prev) => ({
-      ...prev,
-      endingSeen: endingId === 'neutral' ? true : prev.endingSeen,
-      endingsSeen: {
-        ...(prev.endingsSeen ?? {}),
-        [endingId]: true,
-      },
-      lastEndingId: endingId,
-    }));
-  }, []);
+  const handleWatchEnding = useCallback(
+    (endingId: EndingId = 'neutral') => {
+      const ev = evaluateEnding(endingId, latestStateRef.current);
+      if (!ev.unlocked) {
+        const missing = ev.requirements.filter((r) => !r.met);
+        const firstMissing = missing[0];
+        showToast({
+          kicker: 'Ending Sealed',
+          title: 'Complete All Trials First',
+          subtitle: firstMissing
+            ? `${firstMissing.label}: ${Math.min(firstMissing.current, firstMissing.target)}/${firstMissing.target}`
+            : 'Visit all 10 realms, unlock all 50 journal entries & shape secret walls.',
+          tone: 'info',
+          actionDrawer: 'vault',
+        });
+        return;
+      }
+      setPauseOpen(false);
+      setActiveFlashback(null);
+      setSecretWallModalOpen(false);
+      soundEngine.stopMusic();
+      setActiveEndingId(endingId);
+      setState((prev) => ({
+        ...prev,
+        endingSeen: endingId === 'neutral' ? true : prev.endingSeen,
+        endingsSeen: {
+          ...(prev.endingsSeen ?? {}),
+          [endingId]: true,
+        },
+        lastEndingId: endingId,
+      }));
+    },
+    [showToast]
+  );
 
   const handleOpenSecretWall = useCallback(() => {
     if (!secretWallRef.current) return;
@@ -2563,7 +2587,8 @@ export default function App() {
             const finishedId = activeFlashback.id;
             setActiveFlashback(null);
             if (finishedId === 'ch50_final_glass') {
-              handleWatchEnding();
+              const preferred = getPreferredEndingId(latestStateRef.current);
+              handleWatchEnding(preferred);
             }
           }}
         />

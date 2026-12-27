@@ -107,6 +107,7 @@ export function createInitialGameState(
     currentEnvironmentId: 'cavern',
     currentMaterialId: 'limestone',
     unlockedEnvironments: ['cavern'],
+    visitedEnvironments: ['cavern'],
 
     equippedWeaponId: 'wooden_pickaxe',
     ownedWeapons: {
@@ -172,6 +173,13 @@ export function loadGameState(): GameState {
     );
     if (!unlockedEnvs.includes('cavern')) unlockedEnvs.unshift('cavern');
 
+    const visitedEnvs = sanitizeStringArray(
+      parsed.visitedEnvironments,
+      (id) => Boolean(ENVIRONMENT_BY_ID[id])
+    );
+    if (!visitedEnvs.includes('cavern')) visitedEnvs.unshift('cavern');
+    if (!visitedEnvs.includes(validEnv)) visitedEnvs.push(validEnv);
+
     const ownedWeapons = sanitizeOwnedWeapons(parsed.ownedWeapons);
     const equippedRaw = typeof parsed.equippedWeaponId === 'string' ? parsed.equippedWeaponId : '';
     const equipped =
@@ -226,6 +234,7 @@ export function loadGameState(): GameState {
       currentEnvironmentId: validEnv,
       currentMaterialId: validMat,
       unlockedEnvironments: unlockedEnvs,
+      visitedEnvironments: visitedEnvs,
       equippedWeaponId: equipped,
       ownedWeapons,
       upgrades,

@@ -5,6 +5,9 @@ import { resolveAssetUrl } from '../utils/assetUrl';
 import {
   ENDING_DEFINITIONS,
   getAllEndingEvaluations,
+  getVisitedEnvironmentCount,
+  TOTAL_JOURNAL_FOR_ENDING,
+  TOTAL_REALMS_FOR_ENDING,
 } from '../data/endings';
 import {
   getJournalUnlockStatus,
@@ -141,6 +144,18 @@ export const JournalPanel: React.FC<JournalPanelProps> = ({
               </h2>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+              <span className="rounded-lg border border-sky-400/40 bg-sky-950/60 px-2.5 py-1 text-sky-200">
+                Realms:{' '}
+                <span className="font-mono-num">
+                  {getVisitedEnvironmentCount(state)}/{TOTAL_REALMS_FOR_ENDING}
+                </span>
+              </span>
+              <span className="rounded-lg border border-violet-400/40 bg-violet-950/60 px-2.5 py-1 text-violet-200">
+                Journal:{' '}
+                <span className="font-mono-num">
+                  {unlockedCount}/{TOTAL_JOURNAL_FOR_ENDING}
+                </span>
+              </span>
               <span className="rounded-lg border border-cyan-400/40 bg-cyan-950/60 px-2.5 py-1 text-cyan-200">
                 Walls: <span className="font-mono-num">{state.secretWallsBroken ?? 0}</span>
               </span>

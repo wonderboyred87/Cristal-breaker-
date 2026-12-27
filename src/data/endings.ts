@@ -1,4 +1,6 @@
 import { EndingId, GameState } from '../types/game';
+import { ENVIRONMENTS } from './environments';
+import { isJournalEntryUnlocked, JOURNAL_ENTRIES } from './journalEntries';
 
 export type EndingAtmosphere =
   | 'shatter'
@@ -15,6 +17,12 @@ export type EndingAtmosphere =
   | 'eclipse'
   | 'ruin';
 
+export interface EndingFrameDef {
+  image: string;
+  alt: string;
+  motionClass: string;
+}
+
 export interface EndingActDef {
   id: string;
   label: string;
@@ -27,6 +35,7 @@ export interface EndingActDef {
   atmosphere: EndingAtmosphere;
   motionClass: string;
   accentClass: string;
+  frames?: EndingFrameDef[];
 }
 
 export interface EndingRequirementStatus {
@@ -88,6 +97,18 @@ export const NEUTRAL_ENDING_ACTS: EndingActDef[] = [
     atmosphere: 'prism',
     motionClass: 'ending-motion-break',
     accentClass: 'text-amber-200 border-amber-300/65',
+    frames: [
+      {
+        image: '/assets/game/ending/ending_p2_break.jpg',
+        alt: 'The glass ceiling of the crystal mines shatters wide open into golden dawn sunlight and falling prismatic shards',
+        motionClass: 'ending-motion-break',
+      },
+      {
+        image: '/src/assets/images/ending_neutral_break_b_1798343469280.jpg',
+        alt: 'Luminous prismatic quartz shards spiraling upward through golden dawn clouds as warm light floods the mine shaft',
+        motionClass: 'ending-motion-surface',
+      },
+    ],
   },
   {
     id: 'ending_p3',
@@ -130,6 +151,18 @@ export const NEUTRAL_ENDING_ACTS: EndingActDef[] = [
     atmosphere: 'horizon',
     motionClass: 'ending-motion-horizon',
     accentClass: 'text-sky-100 border-sky-200/70',
+    frames: [
+      {
+        image: '/assets/game/ending/ending_p5_horizon.jpg',
+        alt: 'Lone hero standing atop a sunlit crystal ridge raising one glowing blue shard against a bright sunrise sky with soaring birds',
+        motionClass: 'ending-motion-horizon',
+      },
+      {
+        image: '/src/assets/images/ending_neutral_horizon_b_1798343468799.jpg',
+        alt: 'Silhouette of the cloaked miner on a golden sunset mountain ridge overlooking misty alpine valleys and crystal peaks',
+        motionClass: 'ending-motion-memorial',
+      },
+    ],
   },
 ];
 
@@ -140,12 +173,25 @@ export const GOOD_ENDING_ACTS: EndingActDef[] = [
     title: 'The Hidden Sanctuary',
     image: '/src/assets/images/ending_good_sanctuary_1798202847888.jpg',
     alt: 'Restored underground crystal sanctuary glowing with golden sunbeams and healed amethyst and turquoise pillars',
+    audioSrc: '/assets/game/ending/ending_good_p1.m4a',
     caption:
-      'Behind every hidden wall, you chose harmony over greed. Now the ancient seals awaken in gold and open the sky.',
-    durationMs: 9200,
+      'Beneath the marrow of the mountain, where greed carved its silent scars… you stayed your hand. Before each hidden shrine, you mended what the first age broke. And now, the golden seals draw breath once more… and unbar the long-shut sky.',
+    durationMs: 27645,
     atmosphere: 'sanctuary',
     motionClass: 'ending-motion-surface',
     accentClass: 'text-amber-100 border-amber-300/70',
+    frames: [
+      {
+        image: '/src/assets/images/ending_good_sanctuary_1798202847888.jpg',
+        alt: 'Restored underground crystal sanctuary glowing with golden sunbeams and healed amethyst and turquoise pillars',
+        motionClass: 'ending-motion-surface',
+      },
+      {
+        image: '/src/assets/images/ending_good_sanctuary_b_1798343428495.jpg',
+        alt: 'Radiant golden rune seal glowing vividly across a towering amethyst and turquoise sanctuary pillar',
+        motionClass: 'ending-motion-memorial',
+      },
+    ],
   },
   {
     id: 'good_p2',
@@ -153,12 +199,25 @@ export const GOOD_ENDING_ACTS: EndingActDef[] = [
     title: 'Living Light',
     image: '/src/assets/images/ending_good_healing_1798202847950.jpg',
     alt: 'Subterranean cavern transformed into a living garden of glowing crystals, waterfalls, and rising spirit lanterns',
+    audioSrc: '/assets/game/ending/ending_good_p2.m4a',
     caption:
-      'Waters run clear beneath the mountain. Spirit lanterns lift gently from the deep toward an endless blue morning.',
-    durationMs: 9200,
+      'Hark… the bitter depths give way to clear water. Where cursed glass once drank the sun, frail spirit-lanterns ascend in quiet procession… rising from the ash of forgotten toil, into a morning the old lords never dared to dream.',
+    durationMs: 26565,
     atmosphere: 'healing',
     motionClass: 'ending-motion-break',
     accentClass: 'text-emerald-100 border-emerald-300/70',
+    frames: [
+      {
+        image: '/src/assets/images/ending_good_healing_1798202847950.jpg',
+        alt: 'Subterranean cavern transformed into a living garden of glowing crystals, waterfalls, and rising spirit lanterns',
+        motionClass: 'ending-motion-break',
+      },
+      {
+        image: '/src/assets/images/ending_good_healing_b_1798343428751.jpg',
+        alt: 'Clear subterranean river beneath cascading waterfalls as spirit lanterns ascend toward the open morning sky',
+        motionClass: 'ending-motion-surface',
+      },
+    ],
   },
   {
     id: 'good_p3',
@@ -166,12 +225,25 @@ export const GOOD_ENDING_ACTS: EndingActDef[] = [
     title: 'Voices Set Free',
     image: '/src/assets/images/ending_good_reunion_1798202849408.jpg',
     alt: 'Smiling spirit silhouettes of fallen miners glowing warmly behind the hero holding a radiant clear shard at sunrise',
+    audioSrc: '/assets/game/ending/ending_good_p3.m4a',
     caption:
-      'Not one soul lingers in shadow. Those who swung before you step into the warm light beside you, finally whole.',
-    durationMs: 10200,
+      'Not a single lantern shall wander lost within the dark. Those who swung till their bones turned to stone… rise softly at your back, unchained at last. Your duty is borne. Their long vigil… is done.',
+    durationMs: 24905,
     atmosphere: 'reunion',
     motionClass: 'ending-motion-memorial',
     accentClass: 'text-amber-100 border-amber-200/75',
+    frames: [
+      {
+        image: '/src/assets/images/ending_good_reunion_1798202849408.jpg',
+        alt: 'Smiling spirit silhouettes of fallen miners glowing warmly behind the hero holding a radiant clear shard at sunrise',
+        motionClass: 'ending-motion-memorial',
+      },
+      {
+        image: '/src/assets/images/ending_good_reunion_b_1798343429369.jpg',
+        alt: 'Ghostly fallen miners smiling and dissolving into warm golden sparks behind the hero cradling a radiant blue shard',
+        motionClass: 'ending-motion-horizon',
+      },
+    ],
   },
   {
     id: 'good_p4',
@@ -179,12 +251,25 @@ export const GOOD_ENDING_ACTS: EndingActDef[] = [
     title: 'The Restored World',
     image: '/src/assets/images/ending_good_horizon_1798202849571.jpg',
     alt: 'Thriving sunlit mountain kingdom beside waterfalls and crystal spires beneath a clear golden-blue morning sky',
+    audioSrc: '/assets/game/ending/ending_good_p4.m4a',
     caption:
-      'The mines rest beneath wildflowers. Shards no longer bind the earth—they light the spires of a newborn dawn.',
-    durationMs: 11200,
+      'So the deep lies still beneath wild bloom, and the crystal binds the earth no more. Instead, it crowns the spires of a gentle age. Bear forth the dawn, Crystal Breaker… for the world has learned to sing again.',
+    durationMs: 25625,
     atmosphere: 'kingdom',
     motionClass: 'ending-motion-horizon',
     accentClass: 'text-sky-100 border-amber-300/80',
+    frames: [
+      {
+        image: '/src/assets/images/ending_good_horizon_1798202849571.jpg',
+        alt: 'Thriving sunlit mountain kingdom beside waterfalls and crystal spires beneath a clear golden-blue morning sky',
+        motionClass: 'ending-motion-horizon',
+      },
+      {
+        image: '/src/assets/images/ending_good_horizon_b_1798343429428.jpg',
+        alt: 'Soaring aerial vista over sunlit crystal-spire valleys, cascading waterfalls, and white birds in clear dawn light',
+        motionClass: 'ending-motion-surface',
+      },
+    ],
   },
 ];
 
@@ -195,12 +280,25 @@ export const BAD_ENDING_ACTS: EndingActDef[] = [
     title: 'The Cursed Breach',
     image: '/src/assets/images/ending_bad_fracture_1798202849504.jpg',
     alt: 'Collapsing obsidian cavern torn open by crimson lightning as a miner clutches a cursed pulsing dark crystal shard',
+    audioSrc: '/assets/game/ending/ending_bad_p1.m4a',
     caption:
-      'You cracked every forbidden seam behind the walls for power. Now the dark glass answers—and refuses to close.',
-    durationMs: 9200,
+      'In the hush behind the walls, where the ancients sealed their shame… you hungered for what was forbidden. Seal after seal, you shattered the mercy of the deep. Now the dark glass stirs… and remembers the shape of your grasp.',
+    durationMs: 27295,
     atmosphere: 'fracture',
     motionClass: 'ending-motion-strike',
     accentClass: 'text-rose-200 border-rose-400/75',
+    frames: [
+      {
+        image: '/src/assets/images/ending_bad_fracture_1798202849504.jpg',
+        alt: 'Collapsing obsidian cavern torn open by crimson lightning as a miner clutches a cursed pulsing dark crystal shard',
+        motionClass: 'ending-motion-strike',
+      },
+      {
+        image: '/src/assets/images/ending_bad_fracture_b_1798343466306.jpg',
+        alt: 'Jagged obsidian cavern floor erupting with crimson-violet shards and dark lightning curling around the miner gauntlet',
+        motionClass: 'ending-motion-break',
+      },
+    ],
   },
   {
     id: 'bad_p2',
@@ -208,12 +306,25 @@ export const BAD_ENDING_ACTS: EndingActDef[] = [
     title: 'Throne of Obsidian',
     image: '/src/assets/images/ending_bad_throne_1798202850282.jpg',
     alt: 'Hooded figure seated upon a jagged black obsidian and glowing crimson crystal throne gripping a darkened pickaxe',
+    audioSrc: '/assets/game/ending/ending_bad_p2.m4a',
     caption:
-      'The cavern did not trap a prisoner. It crowned a new Keeper. Every echo bends beneath your cursed pickaxe.',
-    durationMs: 9600,
+      'Foolish breaker… the cavern was never built to keep you in. It was built to await a master. Now take your seat upon the jagged throne of obsidian… where every hollow echo kneels before your blackened iron.',
+    durationMs: 25745,
     atmosphere: 'throne',
     motionClass: 'ending-motion-memorial',
     accentClass: 'text-rose-200 border-fuchsia-400/70',
+    frames: [
+      {
+        image: '/src/assets/images/ending_bad_throne_1798202850282.jpg',
+        alt: 'Hooded figure seated upon a jagged black obsidian and glowing crimson crystal throne gripping a darkened pickaxe',
+        motionClass: 'ending-motion-memorial',
+      },
+      {
+        image: '/src/assets/images/ending_bad_throne_b_1798343467216.jpg',
+        alt: 'Hooded Keeper on the obsidian throne raising a blackened pickaxe scepter as glowing eyes open in shadowy arches',
+        motionClass: 'ending-motion-surface',
+      },
+    ],
   },
   {
     id: 'bad_p3',
@@ -221,12 +332,25 @@ export const BAD_ENDING_ACTS: EndingActDef[] = [
     title: 'Eclipse of Glass',
     image: '/src/assets/images/ending_bad_eclipse_1798202850355.jpg',
     alt: 'Shattered dark mirror sky reflecting a blood-red eclipsed sun above a wasteland of violet and obsidian spikes',
+    audioSrc: '/assets/game/ending/ending_bad_p3.m4a',
     caption:
-      'When the sky broke at last, it brought no sunrise—only jagged mirror shards bleeding crimson over a silent valley.',
-    durationMs: 9800,
+      'At last, the glass heavens gave way… yet brought no dawn. Only a wounded sun, bled crimson through a broken mirror sky, looking down upon a kingdom of thorns and silent stone.',
+    durationMs: 22115,
     atmosphere: 'eclipse',
     motionClass: 'ending-motion-break',
     accentClass: 'text-rose-100 border-rose-500/75',
+    frames: [
+      {
+        image: '/src/assets/images/ending_bad_eclipse_1798202850355.jpg',
+        alt: 'Shattered dark mirror sky reflecting a blood-red eclipsed sun above a wasteland of violet and obsidian spikes',
+        motionClass: 'ending-motion-break',
+      },
+      {
+        image: '/src/assets/images/ending_bad_eclipse_b_1798343468201.jpg',
+        alt: 'Blood-red solar eclipse corona shattering obsidian spires as crimson glass shards rain through drifting ash',
+        motionClass: 'ending-motion-horizon',
+      },
+    ],
   },
   {
     id: 'bad_p4',
@@ -234,12 +358,25 @@ export const BAD_ENDING_ACTS: EndingActDef[] = [
     title: 'Ashen Silence',
     image: '/src/assets/images/ending_bad_ruin_1798202850670.jpg',
     alt: 'Cracked lantern with a dying crimson ember beside an abandoned miner helmet in a vast dark ruined crystal vault',
+    audioSrc: '/assets/game/ending/ending_bad_p4.m4a',
     caption:
-      'Every vein drained to dust. Only a dying ember remembers the light that could have been saved.',
-    durationMs: 10800,
+      'Every vein is bled dry. Every lantern lies cold in the ash. Only one dying ember remembers the light that might have been… and soon, even that shall fade into the dark.',
+    durationMs: 23745,
     atmosphere: 'ruin',
     motionClass: 'ending-motion-horizon',
     accentClass: 'text-slate-200 border-rose-400/60',
+    frames: [
+      {
+        image: '/src/assets/images/ending_bad_ruin_1798202850670.jpg',
+        alt: 'Cracked lantern with a dying crimson ember beside an abandoned miner helmet in a vast dark ruined crystal vault',
+        motionClass: 'ending-motion-horizon',
+      },
+      {
+        image: '/src/assets/images/ending_bad_ruin_b_1798343468107.jpg',
+        alt: 'Close-up of a cracked brass lantern whose final crimson ember fades into curling black smoke and falling ash',
+        motionClass: 'ending-motion-memorial',
+      },
+    ],
   },
 ];
 
@@ -253,7 +390,8 @@ export const ENDING_DEFINITIONS: Record<EndingId, EndingDefinition> = {
     finalHeadline: 'True Ending · Harmony Restored',
     finalSubtext: 'You healed the secret shrines and led every lost lantern home.',
     tone: 'good',
-    summaryHint: 'Breach 3 Secret Walls & restore 3 Harmony Seals (more Seals than Marks).',
+    summaryHint:
+      'Visit all 10 realms, unlock all 50 journal entries, breach 3 Secret Walls & restore 3 Harmony Seals (more Seals than Marks).',
     acts: GOOD_ENDING_ACTS,
     chords: [
       [146.83, 220.0, 293.66], // D radiant
@@ -271,7 +409,8 @@ export const ENDING_DEFINITIONS: Record<EndingId, EndingDefinition> = {
     finalHeadline: 'You Are Free',
     finalSubtext: 'Crystal Breaker · Neutral Ending',
     tone: 'neutral',
-    summaryHint: 'Break 25 veins OR unlock a 2nd mining realm.',
+    summaryHint:
+      'Visit all 10 realms, unlock all 50 journal entries, and open or seal at least 1 Secret Wall.',
     acts: NEUTRAL_ENDING_ACTS,
     chords: [
       [110.0, 164.81, 220.0], // A minor dramatic
@@ -290,7 +429,8 @@ export const ENDING_DEFINITIONS: Record<EndingId, EndingDefinition> = {
     finalHeadline: 'Bad Ending · Keeper of Shadows',
     finalSubtext: 'Greed broke the last seal. The cavern crowned a darker master.',
     tone: 'bad',
-    summaryHint: 'Crack 3 Forbidden Seams (more Marks than Seals), OR 2 Marks + 3 Catches.',
+    summaryHint:
+      'Visit all 10 realms, unlock all 50 journal entries, and crack 3 Forbidden Seams (or 2 Marks + 3 catches).',
     acts: BAD_ENDING_ACTS,
     chords: [
       [92.5, 130.81, 174.61], // F# diminished tension
@@ -301,6 +441,28 @@ export const ENDING_DEFINITIONS: Record<EndingId, EndingDefinition> = {
   },
 };
 
+export const TOTAL_REALMS_FOR_ENDING = ENVIRONMENTS.length;
+export const TOTAL_JOURNAL_FOR_ENDING = JOURNAL_ENTRIES.length;
+
+export function getVisitedEnvironmentCount(state: GameState): number {
+  const validIds = new Set(ENVIRONMENTS.map((env) => env.id));
+  const visited = new Set<string>();
+  for (const id of state.visitedEnvironments ?? []) {
+    if (validIds.has(id)) visited.add(id);
+  }
+  if (state.currentEnvironmentId && validIds.has(state.currentEnvironmentId)) {
+    visited.add(state.currentEnvironmentId);
+  }
+  if (visited.size === 0 && validIds.has('cavern')) {
+    visited.add('cavern');
+  }
+  return visited.size;
+}
+
+export function getUnlockedJournalCount(state: GameState): number {
+  return JOURNAL_ENTRIES.filter((entry) => isJournalEntryUnlocked(entry.id, state)).length;
+}
+
 export function isEndingSeen(endingId: EndingId, state: GameState): boolean {
   if (state.endingsSeen?.[endingId]) return true;
   if (endingId === 'neutral' && state.endingSeen) return true;
@@ -309,15 +471,35 @@ export function isEndingSeen(endingId: EndingId, state: GameState): boolean {
 
 export function evaluateEnding(endingId: EndingId, state: GameState): EndingEvaluation {
   const seen = isEndingSeen(endingId, state);
+  const visitedRealms = getVisitedEnvironmentCount(state);
+  const realmsMet = visitedRealms >= TOTAL_REALMS_FOR_ENDING;
+  const journalUnlocked = getUnlockedJournalCount(state);
+  const journalMet = journalUnlocked >= TOTAL_JOURNAL_FOR_ENDING;
+  const foundationMet = realmsMet && journalMet;
+
   const wallsBroken = Math.max(0, state.secretWallsBroken ?? 0);
   const seals = Math.max(0, state.secretWallSeals ?? 0);
   const marks = Math.max(0, state.secretWallMarks ?? 0);
-  const realmsUnlocked = Math.max(1, state.unlockedEnvironments?.length ?? 1);
-  const broken = Math.max(0, state.totalMaterialsBroken ?? 0);
   const catches = Math.max(0, state.monsterEncounters ?? 0);
+
+  const baseRequirements: EndingRequirementStatus[] = [
+    {
+      label: 'Realms visited',
+      current: visitedRealms,
+      target: TOTAL_REALMS_FOR_ENDING,
+      met: realmsMet,
+    },
+    {
+      label: 'Journal entries unlocked',
+      current: journalUnlocked,
+      target: TOTAL_JOURNAL_FOR_ENDING,
+      met: journalMet,
+    },
+  ];
 
   if (endingId === 'good') {
     const reqs: EndingRequirementStatus[] = [
+      ...baseRequirements,
       {
         label: 'Secret Walls opened',
         current: wallsBroken,
@@ -331,27 +513,28 @@ export function evaluateEnding(endingId: EndingId, state: GameState): EndingEval
         met: seals >= 3,
       },
       {
-        label: 'Seals exceed Forbidden Marks',
+        label: 'Seals exceed Marks',
         current: Math.max(0, seals - marks),
         target: 1,
         met: seals > marks,
       },
     ];
-    const unlocked = seen || (wallsBroken >= 3 && seals >= 3 && seals > marks);
+    const unlocked = foundationMet && wallsBroken >= 3 && seals >= 3 && seals > marks;
     return {
       id: 'good',
       unlocked,
       seen,
       requirements: reqs,
-      unlockedByRule: 'Restore 3+ Harmony Seals behind Secret Walls',
+      unlockedByRule: 'All 10 realms, all 50 journal entries & 3+ Harmony Seals',
     };
   }
 
   if (endingId === 'bad') {
     const pureMarksPath = marks >= 3 && marks > seals;
     const recklessPath = marks >= 2 && catches >= 3;
-    const unlocked = seen || pureMarksPath || recklessPath;
+    const unlocked = foundationMet && (pureMarksPath || recklessPath);
     const reqs: EndingRequirementStatus[] = [
+      ...baseRequirements,
       {
         label: 'Forbidden Seams cracked',
         current: marks,
@@ -359,13 +542,13 @@ export function evaluateEnding(endingId: EndingId, state: GameState): EndingEval
         met: marks >= 3,
       },
       {
-        label: 'Marks exceed Harmony Seals',
+        label: 'Marks exceed Seals',
         current: Math.max(0, marks - seals),
         target: 1,
         met: marks > seals,
       },
       {
-        label: 'Or: 2 Marks + Monster catches',
+        label: 'Or: 2 Marks + Catches',
         current: catches,
         target: 3,
         met: recklessPath,
@@ -376,26 +559,20 @@ export function evaluateEnding(endingId: EndingId, state: GameState): EndingEval
       unlocked,
       seen,
       requirements: reqs,
-      unlockedByRule: 'Crack 3+ Forbidden Seams (or 2 + 3 catches)',
+      unlockedByRule: 'All 10 realms, all 50 journal entries & 3+ Forbidden Seams',
     };
   }
 
-  // Neutral Ending
-  const veinMet = broken >= 25;
-  const realmMet = realmsUnlocked >= 2;
-  const unlocked = seen || veinMet || realmMet;
+  // Neutral Ending — requires visiting all realms, unlocking all journal entries, and opening/sealing a secret wall
+  const wallMet = wallsBroken >= 1;
+  const unlocked = foundationMet && wallMet;
   const reqs: EndingRequirementStatus[] = [
+    ...baseRequirements,
     {
-      label: 'Veins shattered',
-      current: broken,
-      target: 25,
-      met: veinMet,
-    },
-    {
-      label: 'Or: Realms unlocked',
-      current: realmsUnlocked,
-      target: 2,
-      met: realmMet,
+      label: 'Secret Wall opened or sealed',
+      current: wallsBroken,
+      target: 1,
+      met: wallMet,
     },
   ];
   return {
@@ -403,7 +580,7 @@ export function evaluateEnding(endingId: EndingId, state: GameState): EndingEval
     unlocked,
     seen,
     requirements: reqs,
-    unlockedByRule: 'Break 25 veins or unlock a 2nd realm',
+    unlockedByRule: 'All 10 realms, all 50 journal entries & 1+ Secret Wall',
   };
 }
 
