@@ -1,0 +1,8 @@
+{
+  "name": "Remix Crystal Breaker 0.3",
+  "description": "A 2D mining, smashing, crafting, and crystal collection adventure across ten vibrant fantasy realms.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
